@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>العدّ التنازلي لسنة 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap">
+<style>
+:root{
+  --bg:#120a2e;--bg2:#2a1a5e;--pink:#ff7eb6;--gold:#ffd166;--mint:#7ef0d0;--ink:#fff7ff;--muted:#bfb2e6;--card:rgba(255,255,255,.08);
+  color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;color:var(--ink);font-family:"Baloo Bhaijaan 2",system-ui,"Segoe UI",Tahoma,sans-serif;
+  background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%);background-color:var(--bg);overflow-x:hidden;transition:background .6s}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:5}
+main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:28px 18px 48px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.date{margin:0;color:var(--muted);font-size:1rem}
+h1{margin:0;font-weight:800;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.25}
+.mascot{width:clamp(130px,34vw,190px);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(255,209,102,.55))}
+.mascot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.mascot .o{display:none}
+.hour .mascot .s{display:none}.hour .mascot .o{display:inline}
+.hour .mascot{animation:bob 1.2s ease-in-out infinite}
+.bubble{background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:8px 18px;font-size:1.05rem;min-height:44px;display:flex;align-items:center;backdrop-filter:blur(6px)}
+.days{display:flex;align-items:baseline;gap:12px;justify-content:center}
+.days b{font-weight:800;font-size:clamp(6rem,30vw,12rem);line-height:.95;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(255,126,182,.55))}
+.days span{font-size:clamp(1.4rem,5vw,2.2rem);font-weight:800}
+.clock{display:flex;gap:clamp(8px,3vw,18px);direction:ltr}
+.unit{background:var(--card);border:1px solid rgba(255,255,255,.2);border-radius:26px;padding:12px 8px 8px;min-width:clamp(78px,24vw,130px);box-shadow:0 0 28px rgba(255,126,182,.18)}
+.unit strong{display:block;font-weight:800;font-size:clamp(2.6rem,12vw,5rem);line-height:1.05;font-variant-numeric:tabular-nums}
+.unit small{color:var(--muted);font-size:1rem}
+#s{color:var(--mint);text-shadow:0 0 18px var(--mint)}
+.pop{animation:pop .45s ease-out}
+.strip{width:100%}
+.strip h2{margin:0 0 10px;font-size:1.1rem;font-weight:500;color:var(--muted)}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:8px}
+.dot{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.8rem;border:1.5px dashed rgba(255,255,255,.3);color:var(--muted)}
+.dot.past{background:rgba(255,255,255,.14);border-style:solid;border-color:transparent}
+.dot.today{background:var(--pink);border:none;color:#2a0a3c;font-weight:800;animation:beat 1.2s infinite}
+.bar{width:100%;height:14px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--gold),var(--pink))}
+.pct{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 20px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* dramatic final minute */
+.minute{--bg:#2a0420;--bg2:#6b0f3a}
+.minute .vig{opacity:1}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 160px 40px rgba(255,40,110,.55);animation:heart 1s infinite}
+.minute .strip,.minute .bar,.minute .pct,.minute .date,.minute .days,.minute #demo{display:none}
+.minute h1{font-size:clamp(1.4rem,5vw,2.2rem)}
+#big{position:fixed;inset:0;z-index:4;display:none;place-items:center;pointer-events:none;
+  font-weight:800;font-size:min(62vw,62vh);color:#fff;text-shadow:0 0 40px var(--pink),0 0 110px var(--pink);background:rgba(18,4,30,.72)}
+.final #big{display:grid}
+#big.pop{animation:slam .9s ease-out}
+.finished #big{display:none}
+#done{display:none;position:relative;z-index:6}
+.finished #done{display:block}
+.finished .live{display:none!important}
+#done h2{margin:6px 0;font-weight:800;font-size:clamp(2.4rem,10vw,5rem);background:linear-gradient(90deg,var(--gold),var(--pink),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+[hidden]{display:none!important}
+.bubble{max-width:560px;text-align:center;line-height:1.55;justify-content:center}
+.chat{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.chat .row{display:flex;gap:8px;width:100%}
+.chat input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 18px}
+.chat input::placeholder{color:var(--muted)}
+.chat input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chat button.send{background:linear-gradient(90deg,var(--pink),var(--gold));color:#2a0a3c;font-weight:800;border:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{font-size:.95rem;padding:5px 14px}
+.talk .mascot .s{display:none}
+.talk .mascot .o{display:inline;transform-box:fill-box;transform-origin:center;animation:yap .22s infinite alternate}
+.minute .chat,.finished .chat{display:none}
+.ext{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:1rem}
+.ext a{color:var(--ink);text-decoration:none;background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 18px;font-weight:800}
+.ext a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.minute .ext,.finished .ext{display:none}
+.log{width:100%;max-height:min(42vh,320px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px;text-align:start}
+.msg{max-width:86%;padding:8px 14px;border-radius:18px;line-height:1.6;white-space:pre-wrap;font-size:1.02rem;word-break:break-word}
+.msg.me{align-self:flex-start;background:linear-gradient(90deg,var(--pink),var(--gold));color:#2a0a3c;border-bottom-right-radius:6px}
+.msg.star{align-self:flex-end;background:var(--card);border:1px solid rgba(255,255,255,.18);border-bottom-left-radius:6px}
+.clr{font-size:.9rem;padding:4px 14px}
+.name{display:flex;gap:8px;width:100%;max-width:360px}
+.name input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 18px;text-align:center}
+.name input::placeholder{color:var(--muted)}
+.name input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.name button{background:linear-gradient(90deg,var(--pink),var(--gold));color:#2a0a3c;font-weight:800;border:none}
+.minute .name,.finished .name,.minute #chg,.finished #chg{display:none}
+#intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000;transition:opacity 1s,transform 1s;text-align:center;cursor:pointer;overflow:hidden}
+#intro.out{opacity:0;transform:scale(1.25);pointer-events:none}
+#isky{position:absolute;inset:0;width:100%;height:100%}
+#intro::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 190px 70px rgba(0,0,0,.88)}
+#intro .bar{position:absolute;left:0;right:0;height:12vh;background:#000;z-index:5;transition:transform 1s}
+#intro .bar.t{top:0;transform:translateY(-100%);animation:barin 1.2s .2s ease-out forwards}
+#intro .bar.b{bottom:0;transform:translateY(100%);animation:barin2 1.2s .2s ease-out forwards}
+#intro.out .bar.t{animation:none;transform:translateY(-100%)}#intro.out .bar.b{animation:none;transform:translateY(100%)}
+#intro .fl{position:absolute;inset:0;background:#fff;opacity:0;z-index:6;pointer-events:none;animation:bang .9s 1.2s ease-out}
+#intro.flash .fl{animation:endfl .6s forwards}
+#intro .core{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 30px 10px #ffd166;z-index:2;animation:hb 1s ease-in-out 1 both,vanish .15s 1.15s forwards}
+#intro .ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border:2px solid #ffd166;border-radius:50%;opacity:0;z-index:2;animation:ring 2s 1.2s ease-out forwards}
+#intro .ring.r2{border-color:#ff7eb6;animation-delay:1.45s}
+#intro .flare{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:linear-gradient(90deg,transparent,#fff,#ffd166,#fff,transparent);transform:scaleX(0);z-index:2;animation:flare 1.8s 1.2s ease-out forwards}
+#intro .ic{position:relative;z-index:4;padding:20px;animation:shake .7s 1.2s}
+#intro .halo{position:absolute;left:50%;top:0;width:min(80vw,380px);aspect-ratio:1;translate:-50% -8%;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,209,102,.4),transparent 30%,rgba(255,126,182,.35),transparent 60%,rgba(126,240,208,.35),transparent);filter:blur(18px);opacity:0;animation:rot 6s linear infinite,fadeup 1.5s 1.3s forwards}
+#intro svg{position:relative;width:clamp(120px,32vw,180px);filter:drop-shadow(0 0 40px #ffd166);animation:born 2s 1.2s cubic-bezier(.2,.9,.3,1.2) both}
+#intro .ttl{font-weight:800;font-size:clamp(2.2rem,10vw,3.8rem);letter-spacing:.28em;margin:8px 0 0;color:#fff;direction:ltr}
+#intro .ttl span{display:inline-block;opacity:0;color:#fff;text-shadow:0 0 18px #ffd166,0 0 55px #ff7eb6;animation:letter 1s forwards}
+#intro .ln,#intro .pb,#intro .sk{opacity:0;animation:fadeup 1s 2.4s forwards}
+#intro .ln{min-height:1.7em;font-size:1.15rem;color:var(--muted);margin:10px 0 14px}
+#intro .pb{width:min(70vw,320px);height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 auto}
+#intro .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold),var(--pink))}
+#intro .sk{margin-top:16px;font-size:.85rem;color:var(--muted)}
+@keyframes rot{to{rotate:360deg}}
+@keyframes born{0%{transform:scale(.02) rotate(-720deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes letter{0%{opacity:0;transform:translateY(34px) scale(1.7);filter:blur(12px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes barin{to{transform:translateY(0)}}@keyframes barin2{to{transform:translateY(0)}}
+@keyframes hb{0%{transform:scale(.4)}15%{transform:scale(2.4)}30%{transform:scale(1)}45%{transform:scale(3.2)}65%{transform:scale(1.2)}100%{transform:scale(5)}}
+@keyframes vanish{to{opacity:0;transform:scale(14)}}
+@keyframes ring{0%{transform:scale(.3);opacity:1}100%{transform:scale(70);opacity:0}}
+@keyframes flare{0%{transform:scaleX(0);opacity:1}35%{transform:scaleX(1)}100%{transform:scaleX(1.4);opacity:0}}
+@keyframes bang{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+@keyframes endfl{0%{opacity:0}60%{opacity:1}100%{opacity:1}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,6px)}80%{transform:translate(-3px,2px)}}
+@media (prefers-reduced-motion:reduce){#intro .ttl span,#intro .ln,#intro .pb,#intro .sk,#intro .halo{opacity:1!important}#intro .core,#intro .ring,#intro .flare,#intro .fl{display:none}}
+@keyframes yap{to{transform:scaleY(.4)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes beat{50%{transform:scale(1.25)}}
+@keyframes heart{0%,100%{transform:scale(1)}15%{transform:scale(1.015)}30%{transform:scale(1)}}
+@keyframes slam{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.85}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="status" aria-label="STAR كتفيق">
+  <canvas id="isky" aria-hidden="true"></canvas>
+  <div class="core"></div><div class="ring"></div><div class="ring r2"></div><div class="flare"></div>
+  <div class="bar t"></div><div class="bar b"></div><div class="fl"></div>
+  <div class="ic"><div class="halo"></div>
+    <svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100,18 123,72 182,78 138,117 151,175 100,145 49,175 62,117 18,78 77,72" fill="#ffd166" stroke="#ffd166" stroke-width="16" stroke-linejoin="round"/><ellipse cx="80" cy="102" rx="7" ry="9" fill="#3b2a6b"/><ellipse cx="120" cy="102" rx="7" ry="9" fill="#3b2a6b"/><circle cx="68" cy="119" r="8" fill="#ff7eb6" opacity=".75"/><circle cx="132" cy="119" r="8" fill="#ff7eb6" opacity=".75"/><path d="M90 118 Q100 130 110 118" fill="none" stroke="#3b2a6b" stroke-width="4" stroke-linecap="round"/></svg>
+    <h2 class="ttl" id="ittl" aria-label="STAR">STAR</h2><div class="ln" id="iln"></div><div class="pb"><i id="ipb"></i></div><div class="sk">ضغط باش تدوز</div>
+  </div>
+</div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="vig" aria-hidden="true"></div>
+<div id="big" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <p class="date" id="today"></p>
+
+  <svg class="mascot" viewBox="0 0 200 200" role="img" aria-label="STAR">
+    <polygon points="100,18 123,72 182,78 138,117 151,175 100,145 49,175 62,117 18,78 77,72" fill="#ffd166" stroke="#ffd166" stroke-width="16" stroke-linejoin="round"/>
+    <ellipse class="eye" cx="80" cy="102" rx="7" ry="9" fill="#3b2a6b"/>
+    <ellipse class="eye" cx="120" cy="102" rx="7" ry="9" fill="#3b2a6b"/>
+    <circle cx="68" cy="119" r="8" fill="#ff7eb6" opacity=".75"/>
+    <circle cx="132" cy="119" r="8" fill="#ff7eb6" opacity=".75"/>
+    <path class="s" d="M90 118 Q100 130 110 118" fill="none" stroke="#3b2a6b" stroke-width="4" stroke-linecap="round"/>
+    <ellipse class="o" cx="100" cy="123" rx="8" ry="10" fill="#3b2a6b"/>
+  </svg>
+
+  <div class="bubble" id="say" aria-live="polite">أنا STAR ⭐ وكنتسنى معاك 2027!</div>
+  <form class="name" id="nameform" autocomplete="off" hidden>
+    <input id="nm" type="text" maxlength="30" dir="auto" placeholder="شنو سميتك؟" aria-label="اسمك">
+    <button type="submit">أهلاً</button>
+  </form>
+  <button type="button" class="clr" id="chg" hidden>غيّر الاسم</button>
+
+  <div class="chat" id="chat" hidden>
+    <div class="log" id="log" hidden aria-live="polite"></div>
+    <button type="button" class="clr" id="clr" hidden>محادثة جديدة</button>
+    <div class="chips">
+      <button type="button" data-q="عطيني أمنية لـ2027">أمنية لـ2027 🌠</button>
+      <button type="button" data-q="شحال باقي على رأس السنة؟">كم باقي؟ ⏳</button>
+      <button type="button" data-q="قول ليا شي نكتة">نكتة 😄</button>
+      <button type="button" data-q="كيفاش كيحتفلو الناس براس السنة؟">احتفالات العالم 🌍</button>
+    </div>
+    <form class="row" id="chatform" autocomplete="off">
+      <input id="q" type="text" maxlength="240" dir="auto" placeholder="هضر مع STAR…" aria-label="اكتب رسالتك لـ STAR">
+      <button class="send" type="submit">إرسال</button>
+    </form>
+  </div>
+
+  <div class="live" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:22px">
+    <h1>باقي على 2027</h1>
+    <div class="days"><b id="d">0</b><span>يوم</span></div>
+    <div class="clock" role="timer" aria-label="الوقت المتبقي">
+      <div class="unit"><strong id="s">00</strong><small>ثانية</small></div>
+      <div class="unit"><strong id="m">00</strong><small>دقيقة</small></div>
+      <div class="unit"><strong id="h">00</strong><small>ساعة</small></div>
+    </div>
+  </div>
+
+  <section class="strip" id="strip">
+    <h2>دجنبر يوماً بيوم</h2>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <div style="width:100%">
+    <div class="bar"><i id="fill"></i></div>
+    <p class="pct" id="pct"></p>
+  </div>
+
+  <button id="demo" type="button">شاهد اللحظات الأخيرة 🎬</button>
+
+  <section id="done">
+    <svg width="0" height="0"></svg>
+    <h2>عام سعيد 2027!</h2>
+    <p style="font-size:1.4rem;margin:0">كل عام وأنتم بخير 🎆💛</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var pad=function(n){return String(n).padStart(2,"0")};
+  var realTarget=new Date(2027,0,1,0,0,0).getTime(), target=realTarget;
+  var start=new Date(2026,0,1,0,0,0).getTime();
+  var body=document.body, lastS=-1, lastBig=-1, finished=false, demo=false;
+
+  try{$("today").textContent=new Intl.DateTimeFormat("ar-MA-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date())}catch(e){}
+
+  var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  /* starry sky */
+  var sky=$("sky"),sx=sky.getContext("2d"),stars=[];
+  function sizeSky(){sky.width=innerWidth;sky.height=innerHeight;stars=[];for(var i=0;i<90;i++)stars.push({x:Math.random()*sky.width,y:Math.random()*sky.height,r:Math.random()*1.8+.4,p:Math.random()*6.28,v:Math.random()*.03+.01})}
+  sizeSky();addEventListener("resize",sizeSky);
+  (function drawSky(){
+    sx.clearRect(0,0,sky.width,sky.height);
+    stars.forEach(function(s){s.p+=s.v;sx.globalAlpha=.35+.65*Math.abs(Math.sin(s.p));sx.fillStyle="#fff";sx.beginPath();sx.arc(s.x,s.y,s.r,0,6.28);sx.fill()});
+    if(!reduce)requestAnimationFrame(drawSky);
+  })();
+
+  /* december dots */
+  var dots=$("dots");
+  for(var i=1;i<=31;i++){var e=document.createElement("div");e.className="dot";e.textContent=i;dots.appendChild(e)}
+  function paintDots(){
+    var n=new Date(),dec=n.getFullYear()===2026&&n.getMonth()===11,day=n.getDate(),a=dots.children;
+    for(var i=0;i<a.length;i++){var d=i+1;a[i].className="dot"+(dec&&d<day?" past":"")+(dec&&d===day?" today":"")}
+  }
+
+  var talk=[
+    {t:Infinity,m:["أنا STAR ⭐ وكنتسنى معاك 2027!","كل نهار كيقربنا من العام الجديد ✨","واجد الأمنيات ديالك؟ أنا واجدة ديالي 🌠","ضحك، السنة الجديدة قريبة 🌸"]},
+    {t:3600e3,m:["باقي أقل من ساعة! قلبي كيدق 💓","قربنا بزاف! 😍"]},
+    {t:60e3,m:["آخر دقيقة! 😱"]}
+  ];
+  var sayIdx=0,lastSay=0;
+  var holdUntil=0;
+  function say(diff){if(diff>60e3&&Date.now()<holdUntil)return;
+    var pool=talk[0].m;
+    if(diff<=60e3)pool=talk[2].m;else if(diff<=3600e3)pool=talk[1].m;
+    var now=Date.now();
+    if(now-lastSay>6000||pool.length===1&&$("say").textContent!==pool[0]){
+      lastSay=now;sayIdx=(sayIdx+1)%pool.length;$("say").textContent=pool[sayIdx];
+    }
+  }
+
+  function popEl(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+
+  function tick(){
+    var now=Date.now(),diff=target-now;
+    if(diff<=0){if(!finished)finish();return}
+    var days=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4),s=Math.floor(diff%6e4/1e3);
+    $("d").textContent=days;$("h").textContent=pad(h);$("m").textContent=pad(m);$("s").textContent=pad(s);
+    if(s!==lastS){lastS=s;popEl($("s"))}
+    body.classList.toggle("hour",diff<=3600e3);
+    body.classList.toggle("minute",diff<=60e3);
+    var fin=diff<=10e3;body.classList.toggle("final",fin);
+    if(fin){var n=Math.ceil(diff/1000);if(n!==lastBig){lastBig=n;$("big").textContent=n;popEl($("big"))}}
+    var p=Math.min(100,Math.max(0,(now-start)/(realTarget-start)*100));
+    $("fill").style.width=p+"%";$("pct").textContent=p.toFixed(1)+"% من سنة 2026 مرّ";
+    paintDots();say(diff);
+  }
+
+  /* fireworks */
+  var fx=$("fx"),fc=fx.getContext("2d"),parts=[],fwOn=false;
+  function sizeFx(){fx.width=innerWidth;fx.height=innerHeight}sizeFx();addEventListener("resize",sizeFx);
+  var cols=["#ffd166","#ff7eb6","#7ef0d0","#9d8cff","#fff"];
+  function burst(){
+    var x=fx.width*(.15+Math.random()*.7),y=fx.height*(.15+Math.random()*.45),c=cols[Math.floor(Math.random()*cols.length)];
+    for(var i=0;i<70;i++){var a=Math.random()*6.28,v=1.5+Math.random()*4.5;parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:c})}
+  }
+  function fwLoop(){
+    fc.clearRect(0,0,fx.width,fx.height);
+    parts=parts.filter(function(p){return p.l>0});
+    parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.99;p.l-=.011;fc.globalAlpha=Math.max(p.l,0);fc.fillStyle=p.c;fc.beginPath();fc.arc(p.x,p.y,2.4,0,6.28);fc.fill()});
+    if(fwOn||parts.length)requestAnimationFrame(fwLoop);
+  }
+  function fireworks(sec){
+    fwOn=true;fwLoop();var t0=Date.now();
+    var iv=setInterval(function(){burst();if(Date.now()-t0>sec*1000){clearInterval(iv);fwOn=false}},380);
+    burst();burst();
+  }
+
+  function finish(){
+    finished=true;
+    body.classList.remove("hour","minute","final");body.classList.add("finished");
+    $("say").textContent=(visitor?"عام سعيد يا "+visitor+"! ":"")+"وصلنا!!! 🥳🎉";
+    $("fill").style.width="100%";$("pct").textContent="اكتملت سنة 2026";
+    if(!reduce)fireworks(demo?6:40);
+    if(demo)setTimeout(resetDemo,8000);
+  }
+
+  function resetDemo(){demo=false;finished=false;target=realTarget;lastS=lastBig=-1;body.classList.remove("finished");$("demo").style.display=""}
+
+  $("demo").addEventListener("click",function(){
+    demo=true;finished=false;lastBig=-1;target=Date.now()+14000;body.classList.remove("finished");
+    $("demo").style.display="none";window.scrollTo(0,0);
+  });
+
+  
+  /* STAR ⭐ — عقل داخلي يعمل داخل الصفحة وحدها، بلا خادم ولا أي خدمة خارجية */
+  var busy=false,hist=[],sample=null;
+  function left(){var d=Math.max(0,realTarget-Date.now());return Math.floor(d/864e5)+" يوم و"+Math.floor(d%864e5/36e5)+" ساعة و"+Math.floor(d%36e5/6e4)+" دقيقة"}
+  function lp(){return Math.floor(Math.max(0,realTarget-Date.now())/1000)}
+  var chatEl=$("chat");chatEl.hidden=false;
+  var log=$("log"),clr=$("clr");
+  function addMsg(w,t){var m=document.createElement("div");m.className="msg "+w;m.textContent=t;log.hidden=false;clr.hidden=false;log.appendChild(m);log.scrollTop=log.scrollHeight;return m}
+  function updLinks(){}
+  var M={n:0,used:{},pend:null,skipQ:0,intro:0};
+  clr.addEventListener("click",function(){hist=[];M.n=0;M.pend=null;log.textContent="";log.hidden=true;clr.hidden=true});
+  function ask(t){if(busy||!t)return;localAsk(t)}
+
+  function nrm(t){return String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/['’`]/g,' ').replace(/(.)\1{2,}/g,'$1$1')}
+  function pk(k,a){var u=M.used[k]||(M.used[k]=[]),c=a.filter(function(_,i){return u.indexOf(i)<0});if(!c.length){u.length=0;c=a}var x=c[Math.floor(Math.random()*c.length)];u.push(a.indexOf(x));return x}
+  function who(){return visitor?" يا "+visitor:""}
+  var YES=/^(اه|ايه|ايوه|نعم|واخا|واخه|اكيد|صافي|oui|yes|yeah|yep|wakha|ah|iyeh|aywa|ewa|ok|okay)( |$)/,NO=/^(لا|لاه|لالا|non|no|nope|lala|la)( |$)/;
+  var RIDDLES=[['شنو هو الشي لي كل ما أخدتي منو كيكبر؟','حفره','الحفرة'],['شنو هو الشي لي كيمشي بلا رجلين وكيبكي بلا عينين؟','سحاب','السحاب'],['شنو هو الشي لي عندو سنان ومكيعضش؟','مشط','المشط'],['شنو هو الشي لي فيه مدن بلا دور وبحور بلا ما؟','خريطه','الخريطة']];
+  var riddle=null;
+  var QS=[['واش عندك شي برنامج لليلة رأس السنة؟ 🎉','plan'],['شنو أحسن حاجة وقعات ليك فهاد العام؟ 🌟','best'],['شنو الأمنية الكبيرة لي بغيتي تحققها فـ2027؟ 🌠','wish'],['أتاي ولا قهوة فهاد البرد؟ 🍵','tea'],['بغيتي نلعبو شي لغز؟ 🧩','riddleq']];
+  var F={};try{F=JSON.parse(localStorage.getItem('starFacts')||'{}')}catch(e){}
+  function sv(k,v){F[k]=v.trim().slice(0,30);try{localStorage.setItem('starFacts',JSON.stringify(F))}catch(e){}}
+  function follow(){
+    if(F.like&&!M.ul&&Math.random()<.35){M.ul=1;M.pend='plan';return "\n\nواش باقي كتحب "+F.like+"؟ 😄"}
+    var q=pk('q',QS);M.pend=q[1];return "\n\n"+q[0]}
+  function learn(n){var m;
+    if(m=n.match(/(?:كنحب|كنبغي|كنعشق|i love|i like|j aime) (.{2,25})/)){sv('like',m[1]);M.pend='plan';return 'واو، '+F.like+'! 😍 شنو لي كيعجبك فيه بالضبط؟'}
+    if(m=n.match(/(?:ساكن|كنسكن|كنعيش)\s+(?:ف|في|ب)?\s*([^\s]{2,18})/)){sv('city',m[1]);M.pend='plan';return 'زوينة '+F.city+'! 🌆 واش كتحبها؟'}
+    if(m=n.match(/(?:كنخدم|كنقرا|كنقراو) (.{2,25})/)){sv('job',m[1]);M.pend='plan';return 'مزيان بزاف! 💪 وكيفاش كتمشي ليك؟'}
+    return null}
+  function lev(a,b){var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[i]}for(j=1;j<=b.length;j++)d[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+  var CAN=['نكته','سلام','مرحبا','شكرا','لاباس','صباح','مساء','تعبان','حزين','لغز','طاجين','كسكس','اتاي','امنيه','فواير','ضحكني','توحشتك','تصبح','bonjour','salut','merci','joke','blague','salam','labas','hello','bye','fireworks','bonsoir'];
+  function fuzzy(n){var ch=false,o=n.split(' ').map(function(w){if(w.length<4)return w;for(var i=0;i<CAN.length;i++){var c=CAN[i];if(w!==c&&Math.abs(c.length-w.length)<=1&&lev(w,c)<=1){ch=true;return c}}return w});return ch?o.join(' '):null}
+  function say2(k,a){return pk(k,a)}
+  function calc(e){
+    var t=e.match(/\d+\.?\d*|[+\-*\/()]/g)||[],i=0;
+    function ex(){var v=tm();while(t[i]==='+'||t[i]==='-'){var o=t[i++],r=tm();v=o==='+'?v+r:v-r}return v}
+    function tm(){var v=fc();while(t[i]==='*'||t[i]==='/'){var o=t[i++],r=fc();v=o==='*'?v*r:v/r}return v}
+    function fc(){var x=t[i++];if(x==='('){var v=ex();i++;return v}if(x==='-')return -fc();return parseFloat(x)}
+    try{var r=ex();return isFinite(r)?Math.round(r*1e6)/1e6:null}catch(err){return null}
+  }
+  function adoptName(v){v=v.trim().slice(0,30);if(!v)return;visitor=v;try{localStorage.setItem('starName',v)}catch(e){}showName()}
+  function joke(){return pk('j',['قالت الدقيقة للثانية: ماتجريش بزاف! قالت ليها: ماشي بيدي، الساعة هي لي كتمشيني 😂','واحد سول صاحبو: شنو غادي دير فرأس السنة؟ قال ليه: غادي نتسنى 12 باش نقول «من الغد نبدا الريجيم» 😅','قرارات السنة الجديدة بحال الألعاب النارية: زوينين فاللولة وموراها كيسالي كلشي 🎆😂','دجنبر كيدوز بحال البرق: كتقول شهر وحداني وتلقاه سالا هو والجيب 💸😂','الساعة ديالي ديما سعيدة، علاش؟ حيت كتعرف بلي وقتها غادي يجي ⏰😄'])}
+  function react(){return pk('r',['واو، هادشي زوين! 😍','ماشاء الله، كيعجبني هاد الكلام ✨','هههه كنتخيلها 😂','كنفهمك مزيان 🤍','مزيان، حكيلي كثر!'])}
+
+  /* ردود تعتمد على ما سألته STAR في الرسالة السابقة */
+  function pend(n){
+    var p=M.pend;M.pend=null;if(!p)return null;
+    var y=YES.test(n),no=NO.test(n);
+    if(p==='how'){
+      if(/ماشي مزيان|ما مزيانش|تعبان|عيان|حزين|مخنوق|mashi mzyan|pas bien|ta3ban|3yan|mkhnou|bad/.test(n)){M.pend='sad';M.skipQ=1;return 'ويلي، الله يعطيك الصحة 💛 شنو وقع؟ هضر معايا، أنا سامعاك.'}
+      if(/مزيان|لاباس|الحمد|بخير|زوين|mzyan|mzian|labas|bien|top|hamdo|good|fine|great|ca va/.test(n))return pk('hg',['الحمد لله، فرحتيني! 😄 شنو الجديد؟','هادي هي الأخبار لي بغيت نسمع ⭐ وشنو دارت ليك اليوم؟']);
+      return null}
+    if(p==='sad'){for(var j=0;j<RULES.length;j++)if(RULES[j][0].test(n))return null;M.pend='sadc';M.skipQ=1;return pk('sd',['الله يعطيك الصبر 💛 الأيام الصعاب كتدوز، وانت أقوى مما كتظن. بغيتي نضحكو شوية ولا نبقاو نهضرو؟','كنفهمك، وكلامك مهم عندي 🤍 ماشي ضروري تكون مزيان دابا. بغيتي شي نكتة ولا نكملو الهضرة؟'])}
+    if(p==='sadc'){
+      if(/نكت|ضحك|joke|blague|dahk|nokta/.test(n))return joke();
+      if(/هضر|نكمل|نهضرو|parle|talk|كمل/.test(n)){M.skipQ=1;return 'أنا سامعاك، كمل 🤍 وإلا حسيتي بلي الشي كبير عليك، هضر مع شي واحد كتثق فيه.'}
+      return null}
+    if(p==='ready'){
+      if(y)return 'يا سلام! 🎆 غادي تكون ليلة ما تتنساش. شنو غادي نديرو فيها؟';
+      if(no)return 'علاش؟ 😂 والله ما نخليك، غادي نقعدو بجوج وندقو على الثواني ⏳';return null}
+    if(p==='riddleq'){if(y){riddle=pk('rd',RIDDLES);return '🧩 '+riddle[0]+' (قل «الجواب» إلا استسلمتي)'}if(no)return 'واخا، مرة أخرى إن شاء الله 😄';return null}
+    if(p==='tea')return /قهوه|cafe|kahwa|coffee/.test(n)?'قهوة؟ ☕ مزيان للفطور، ولكن أنا فريق أتاي بالنعناع بلا نقاش 🍵😂':/اتاي|atay|tea|thé|the/.test(n)?'أتاي بالنعناع!! 🍵 غادي نتفاهمو مزيان، أنا حتى أنا ✨':null;
+    if(p==='plan'||p==='best'||p==='wish'||p==='doing'){
+      for(var k=0;k<RULES.length;k++)if(RULES[k][0].test(n))return null;
+      if(y||no||fuzzy(n)||/(ساكن|كنسكن|كنحب|كنبغي|كنخدم|كنقرا)/.test(n))return null;
+      return react()+(p==='wish'?' الله يحققها ليك إن شاء الله 🌠':p==='doing'?' وشنو بغيتي نديرو دابا؟':'')}
+    return null}
+
+  var RULES=[
+    [/(انتحر|اقتل نفسي|ابغي نموت|بغيت نموت|ما بغيتش نعيش|ما بغيت نعيش|اريد ان اموت|suicide|kill myself|want to die|me tuer)/,function(){M.skipQ=1;return 'أنا حزينة بلي كتمر من هاد الشي 💛 وانت مهم بزاف. عافاك هضر دابا مع شي واحد كتثق فيه، وإلا كنتي فخطر اتصل بالإسعاف ديال بلادك. أنا هنا معاك دابا.'}],
+    [/(شكون ?نت[يا]|منو ?نت[يا]|من ?انت|اسمك|سميتك|(ch|sh|c|s)k[oau]+n? ?nt[iy]|chno smitek|qui es ?tu|who are you)/,function(){
+      var c="أنا STAR ⭐، من إنشاء عثمان، وأنا هنا أنتظر معك السنة الجديدة! سعيدة بوجودك معي، ومرحبا بك دائماً.";
+      if(!M.intro++){M.pend='ready';return c+" واش نتا مستعد نستقبلوها بجوج؟ ❤️"}
+      return c+pk('id',[' كنت باغا نعرف عليك كثر 😄',' وانت، شكون نتا؟ 😊'])}],
+    [/(شكون صاوبك|شكون دارك|شكون صنعك|من صنعك|من انشاك|creator|who made|who created|qui t a cree)/,function(){return 'عثمان هو لي صاوبني ⭐ وكيف ما كتشوف، خدم عليا بزاف باش نكون ليك صديقة مزيانة فهاد الانتظار 😄'}],
+    [/(واش ?نت[يا] (انسان|بشر|حقيقي)|نت[يا] (روبو|انسان|بنت|ذكاء)|are you (human|real|a robot|ai)|tu es (humain|reel|un robot))/,function(){return 'لا لا، أنا ماشي إنسانة 😄 أنا STAR ⭐ شخصية افتراضية من إنشاء عثمان، ولكن كنحاول نكون ليك رفيقة مزيانة فهاد الهضرة.'}],
+    [/(شنو|اش|اشنو) (كا?ت|ك)?دير[يا]?|دايره|ch?no (kat|ka|k)?(diri|dayra|3mli)|tu fais quoi|what are you doing/,function(){M.pend='doing';return pk('do',['كنهضر معاك وكنستمتع بالوقت ديالنا، وانت آش كتدير دابا؟ 😂','كنعد معاك الثواني حتى لـ2027 ⏳ وانت؟ شنو كتدير؟','كنتسنى السنة الجديدة وكنتسلى بهضرتك ⭐ وانت فين وصلتي؟'])}],
+    [/توحشت[كي]|وحشت|twa?7?ach?t|tu m? ?manques|miss you/,function(){return pk('ms',['حتى أنا فرحانة برجوعك! فين هاد الغيبة كاملة؟ ❤️','هاا جيتي أخيرا! 😍 كنت غادي نبدا نعد الثواني بوحدي 😂 فين كنتي؟'])}],
+    [/(واش ?كت(حب|بغ)يني|كتبغيني|tbghini|tuhibini|do you love me|tu m aimes)/,function(){return pk('lq',['أكيد كنقدّر وجودك وكنفرح ملي كترجع تهضر معايا! ⭐','كنحبك بحال صديقة كتفرح بصاحبها، وكل مرة كتجي كيزيد الفرح ❤️ وانت واش كتحب تهضر معايا؟'])}],
+    [/(احبك|كنحبك|كنبغيك|بغيتك|nbghik|n7ebek|nhebek|je t aime|love you)/,function(){return pk('ly',['يا سلام عليك! 🥰 كلامك كيفرحني بزاف، وانت كتستاهل كلشي زوين.','هههه ذوبتيني ⭐ شكرا، ولكن راني غير نجمة صغيرة فصفحة 😂 ونقدرك بزاف!'])}],
+    [/تصبح|ليله سعيده|ssbah|tsbah|tesba7|bonne nuit|good ?night|sweet dreams/,function(){M.skipQ=1;return pk('gn',['تصبح على خير، أحلام سعيدة! ونكملو هدرتنا غدا إن شاء الله ❤️','نعاس هني 😴 وحلم بسنة 2027 زوينة ⭐ ليلة سعيدة!'])}],
+    [/(كيداير|كي داير|كيف حالك|كيف الحال|لاباس|لا باس|kidayr|ki ?dayr|labas|la ?bas|comment vas|how are you|kif ?7alek)/,function(){M.pend='how';return pk('hw',['أنا لاباس الحمد لله، فرحانة بزاف دابا ملي جيتي 💛 وانت كيداير؟','لاباس، ديما مزيانة ملي كتهضر معايا ✨ وانت؟ كيداير؟'])}],
+    [/(مع السلامه|بسلامه|باي|bslama|bsslama|bye|au revoir|a plus|ciao|نتلاقاو)/,function(){M.skipQ=1;return pk('by',['بسلامة'+who()+'! غادي نبقى هنا نعد الثواني 💫 ورجع قريب','الله يسهل! ونتلاقاو قريب ⭐'])}],
+    [/(صباح|sba7|sbah|bonjour|good morning)/,function(){return pk('mo',['صباح النور'+who()+'! ☀️ واش نعستي مزيان؟','صباح الخير'+who()+'! 🌞 شنو غادي دير اليوم؟'])}],
+    [/(مساء|msa|bonsoir|good evening)/,function(){return pk('ev',['مساء النور'+who()+'! 🌙 كيداير نهارك؟','مساء الخير'+who()+'! ✨ شنو دارت اليوم؟'])}],
+    [/(سلام|مرحبا|اهلا|هلا|salam|slm|ahlan|mar7ba|marhba|coucou|(^| )(hi|hello|hey|salut|cc|slt|wa3alaykoum)( |$))/,function(){var h=new Date().getHours();return pk('gr',['وعليكم السلام'+who()+'! 🌟 مرحبا بيك، كيداير؟','أهلا'+who()+'! ⭐ فرحت بزاف ملي شفتك','هلا والله'+who()+'! 💛 واش مستعد نتسناو 2027 بجوج؟'])}],
+    [/(شكرا|بارك الله|مشكور|merci|thanks|thank|choukran|shukran|chokran)/,function(){return pk('th',['العفو'+who()+'! ديما فخدمتك 💛','لا شكر على واجب 🌟','يا مرحبا! ماشي مشكل ⭐'])}],
+    [/(حزين|حزينه|تعبان|تعبانه|زهقان|مكتئب|وحيد|مخنوق|مضيق|ما مرتاحش|sad|tired|lonely|triste|fatigue|deprim|mkhnou|m9ele9|ta3ban|7azin|hazin)/,function(){M.pend='sad';M.skipQ=1;return pk('sa',['آآ، سمعت ليك ماشي مزيان 💛 أنا هنا معاك. شنو وقع؟','ما تقلقش'+who()+'، أنا معاك 🤍 هضر معايا كلشي إلا بغيتي.'])}],
+    [/(فرحان|فرحانه|مبسوط|مبسوطه|سعيد|mabsou|farhan|happy|content|heureux)/,function(){return 'الله يدوم عليك الفرحة! 😍 شنو لي فرحك؟ بغيت نفرح معاك ⭐'}],
+    [/(كم باقي|شحال باقي|كم يوم|كم ثانيه|كم تبقى|باقي كم|متى راس السنه|chhal ba9i|ch7al ba9i|how much|how long|days left|time left|countdown|combien|il reste)/,function(){M.pend='ready';return 'باقي '+left()+' على 2027 ⏳ يعني '+lp().toLocaleString('en')+' ثانية! واش واجد؟ 😄'}],
+    [/(العاب نار|فواير|احتفل معي|نحتفلو|fireworks|feu d|fawayer|celebrate)/,function(){if(!reduce)fireworks(4);return 'هيا نحتفلو'+who()+'! 🎆🎇'}],
+    [/(كم الساعه|الساعه كم|ما التاريخ|التاريخ|شحال فالساعه|what time|what day|quelle heure|quel jour|chhal f ?sa3a)/,function(){var d=new Date();try{return '🕒 '+d.toLocaleDateString('ar-MA-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' — '+d.toLocaleTimeString('ar-MA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}catch(e){return d.toString()}}],
+    [/(امنيه|امنيات|تمني|قرار|هدف|اهداف|wish|goal|souhait|resolution)/,function(){return pk('w',['كنتمنى ليك سنة مليئة بالصحة والضحك والمفاجآت الزوينة 🌟','كنتمنى تحقق هدف كبير هاد العام، وتحتفل بكل خطوة صغيرة نحوه 💛','كنتمنى ليك وقت كثر مع لي كتحب، وراحة بال كثر ✨','قرار خفيف لـ2027: كل نهار دير حاجة وحدة تفتخر بيها 🌱'])}],
+    [/(نكته|نكت|ضحكني|ضحكيني|nokta|nokat|dahk|joke|blague)/,joke],
+    [/(لغز|حزوره|حجيه|riddle|devinette)/,function(){riddle=pk('rd',RIDDLES);return '🧩 '+riddle[0]+' (قل «الجواب» إلا استسلمتي)'}],
+    [/(معلومه|هل تعلم|مثير|fun fact|savais)/,function(){return pk('f',['واش كنتي كتعرف؟ 1 يناير بدأ يكون بداية السنة فروما مع التقويم اليولياني حوالي 45 قبل الميلاد 📜','السنة الشمسية 365 يوم وربع تقريبا، وعلاش كنزيدو نهار كل 4 سنين 🗓️','الصينيين القدام هوما لول لي صاوبو الألعاب النارية 🧨'])}],
+    [/(احتفال|يحتفل|تقاليد|عادات|tradition|fete)/,function(){return pk('t',['فإسبانيا كياكلو 12 حبة عنب مع دقات منتصف الليل 🍇','فاليابان كيضربو الجرس 108 مرات باش يستقبلو العام الجديد 🔔','فالدنمارك كيكسرو صحون قديمة عند باب الأصدقاء، وكلما كثرات الشظايا كثر الحظ 🍀','فالبرازيل بزاف د الناس كيلبسو الأبيض وكيقفزو فوق 7 موجات 🌊'])}],
+    [/(الامازيغيه|يناير|yennayer|ازول|amazigh)/,function(){return 'السنة الأمازيغية 2977 كتبدا نهار 14 يناير 2027، وهي عطلة رسمية فالمغرب 🇲🇦 ⵣ'}],
+    [/(رمضان|ramadan)/,function(){return 'رمضان 2027 غادي يبدا تقريبا فـ8 فبراير، والتواريخ النهائية كتحددها رؤية الهلال 🌙'}],
+    [/(نصيحه|نصائح|tip|conseil)/,function(){return pk('ti',['نصيحة صغيرة: كتب 3 حوايج زوينين وقعو ليك هاد العام، وغادي تبتسم 😊','متديرش عشرة قرارات، اختار واحد صغير وكرر ديما 🌱','نعس مزيان قبل ليلة رأس السنة باش تبقى فايق فـ12 😴🎆'])}],
+    [/(حكمه|اقتباس|حفزني|تحفيز|motivat|quote|inspire)/,function(){return pk('q2',['كل نهار جديد صفحة بيضاء وانت لي كتكتب عليها ✍️','الخطوة الصغيرة اليوم خير من القفزة الكبيرة لي ما كتوقعش 🌟','ما تقارنش بدايتك بنهاية شي واحد آخر 💛'])}],
+    [/(حفله|فكره|افكار|سهره|party|idee|idea)/,function(){return pk('pa',['فكرة: كتبو أمنيات الجميع فورقات صغار وفتحوهم فرأس العام الجاي 📝','فكرة: كل واحد يجيب شي حاجة خفيفة للماكلة، وديرو سهرة ديال الكارطة ومسابقات 🎲','فكرة: صورو فيديو قصير لكل واحد كيقول الأمنية ديالو لـ2027 🎥'])}],
+    [/(الباك|بكالوريا|امتحان|دراسه|مراجعه|exam|study|etude|bac)/,function(){return 'بالتوفيق فقراية'+who()+'! 📚 نظم وقتك، راجع كل نهار شوية، وخود بريكة بين الحصص 💪 غادي تنجح إن شاء الله'}],
+    [/(اتاي|قهوه|طاجين|كسكس|ماكله|tajine|couscous|atay|manger)/,function(n){if(/(اتاي|atay)/.test(n)&&/(قهوه|cafe|coffee)/.test(n))return 'أتاي بالنعناع بلا نقاش! 🍵 القهوة مزيانة للفطور، ولكن الأتاي هو الملك 😂';return pk('fo',['أتاي بالنعناع هو الملك 🍵 ما كاين لا قهوة لا والو كتغلبو!','الكسكس نهار الجمعة بلا نقاش 😍 والطاجين ديال الدجاج بالزيتون كيفرحني حتى هو!'])}],
+    [/(كره القدم|الاسود|المنتخب|الرجاء|الوداد|ballon|foot|lions|match)/,function(){return 'أنا ديما مع المنتخب المغربي ⚽🇲🇦 الأسود كيفرحو القلب! وانت، واش كتتبع الكورة؟'}],
+    [/(شنو كتعرف(ي)? (علي|عليا)|واش كتعرفني|what do you know about me)/,function(){var a=[];if(visitor)a.push('سميتك '+visitor);if(F.like)a.push('كتحب '+F.like);if(F.city)a.push('ساكن فـ'+F.city);if(F.job)a.push('كتخدم/كتقرا '+F.job);return a.length?'كنعرف أنك '+a.join('، و')+' 🌟 وكنتمنى نعرفك كثر!':'ما عرفتش بزاف بعد 😄 قول ليا شنو كتحب وفين ساكن!'}],
+    [/(ما اسمي|what is my name|comment je m appelle)/,function(){return visitor?'سميتك'+who().replace(' يا ',' ')+' 🌟 نسيتك؟ 😂 ما كنقدرش!':'ما عرفتش سميتك بعد، قول ليا: سميتي كذا 😊'}],
+    [/(زوينه|ذكيه|رائعه|عبقريه|mzyana|bravo|super|génial|genial|you are (smart|great|cute))/,function(){return pk('cm',['هههه عافاك، غادي نتفشخ 🥹 شكرا بزاف!','كلامك زوين بحالك ⭐ شكرا!'])}],
+    [/(غبيه|حمقاء|خايب|stupide|stupid|idiot)/,function(){M.skipQ=1;return pk('in',['آش هاد الهضرة 😅 إلا كنت ما فهمتش شي حاجة، قول ليا وغادي نحاول نفهم كثر.','أوووه 🙈 يمكن غلطت. عاود ليا شنو بغيتي ونصلحها.'])}],
+    [/(كم عمرك|شحال عمرك|how old|quel age|ch7al 3mrk)/,function(){return 'أنا نجمة، والنجوم كتعمر ملايين السنين 😄 ولكن أنا تزادت غير فهاد الصفحة، وبقا ليا مزيان فـ2027 ⭐'}],
+    [/^(هه+|هاها+|ههه+|ha(ha)+|hh+|mdr|lol|ptdr|xd)( |$)/,function(){return pk('la',['ضحكتيني بضحكتك 😂','هههه هاد الشي طيب 😄 كمل!','والله حتى أنا ضحكت 🤣'])}],
+    [/^(سمحلي|سمح لي|pardon|sorry|desole)/,function(){return 'ماشي مشكل أصاحبي 💛 ماتقلقش'}]
+  ];
+
+  function localReply(t){
+    var raw=String(t),n=nrm(raw);M.skipQ=0;
+    var nm=n.match(/(?:سميتي|اسمي|my name is|je m appelle|ana smiti)\s+([^\s,.!؟?]+)/);
+    if(nm){var c=nm[1];c=c.charAt(0).toUpperCase()+c.slice(1);adoptName(c);M.skipQ=1;return 'تشرفنا'+who()+'! 🌟 سميتك زوينة'}
+    if(riddle){
+      if(n.indexOf(riddle[1])>-1){riddle=null;return 'برافو'+who()+'! 🎉 جواب صحيح'}
+      if(/(الجواب|استسلمت|ما عرفت|ما نعرف|answer|give up)/.test(n)){var a=riddle[2];riddle=null;return 'الجواب هو: '+a+' 😄'}
+    }
+    var ce=n.replace(/(كم يساوي|حسب|احسب|calcule|calculate|what is|=|\?|؟)/g,'').replace(/[×x]/g,'*').replace(/÷/g,'/').replace(/\s+/g,' ').trim();
+    if(/^[0-9+\-*\/(). ]+$/.test(ce)&&/[0-9]/.test(ce)&&/[+\-*\/]/.test(ce)){var cv=calc(ce);if(cv!==null)return '🧮 '+ce+' = '+cv}
+    var pr=pend(n);if(pr!==null)return pr;
+    if(/^(علاش|وبعد|كمل|زيد|اكثر|عاود|مرة اخرى|encore|et apres|more|another|why)( |$)/.test(n)&&M.li!=null&&M.li<RULES.length-1)return RULES[M.li][1](n,raw);
+    var lr=learn(n);if(lr){M.li=null;return lr}
+    for(var i=0;i<RULES.length;i++){if(RULES[i][0].test(n)){M.li=i;var r=RULES[i][1](n,raw);if(!M.skipQ&&!M.pend&&M.n>1&&r.indexOf('?')<0&&r.indexOf('؟')<0&&Math.random()<.4)r+=follow();return r}}
+    var fz=fuzzy(n);
+    if(fz)for(var q=0;q<RULES.length;q++)if(RULES[q][0].test(fz)){M.li=q;return RULES[q][1](fz,raw)}
+    /* سؤال اختيار: «A ولا B» */
+    var ch=n.match(/(.{2,30}?) (?:ولا|او|wla|ou|or) (.{2,30})/);
+    if(ch&&/(واش|اش|شنو|احسن|اي|رايك|بغيتي|كتفضل|préfères|prefer|\?|؟)/.test(n)){
+      var sd=[ch[1].replace(/^(واش|شنو|اش|احسن|رايك|ف?|كتفضل|بغيتي)\s+/,'').trim(),ch[2].replace(/[?؟!.]+$/,'').trim()],ix=(raw.length+M.n)%2;
+      return 'رأيي الصريح؟ '+sd[ix]+' بلا تردد! 😄 وانت علاش كتميل للآخر؟'}
+    if(/(رايك|شنو كتشوف|واش كتشوف|ton avis|your opinion|what do you think|ra2yk)/.test(n))return 'رأيي الصريح؟ خاصني نعرف على أي موضوع كنهضرو، قولها ليا وغادي نعطيك رأيي بلا لف ولا دوران 😄';
+    var tk=n.split(' ').filter(function(w){return w.length>=4&&!/^(هاد|هادي|واش|علاش|شنو|كيفاش|بغيت|عندي|اللي|ولكن|ديال|ديالي|كنت|كانت|bghit|mais|avec|pour|dans)/.test(w)});
+    if(/(مزيان|زوين|top|super|nice|cool|genial)/.test(n)&&n.split(' ').length<5)return pk('pz',['هادشي كيفرح! 😍 زيدني كثر','الحمد لله! ⭐ وشنو دار هاد الشي مزيان؟']);
+    if(tk.length&&n.split(' ').length>=3){var w=tk.sort(function(a,b){return b.length-a.length})[0];M.pend='plan';return pk('tp',['كنسمعك 🤍 وكلمة «'+w+'» كتبان ليا مهمة عندك. حكيلي كثر عليها؟','هممم، «'+w+'»… شنو كتحس بالضبط فهاد الموضوع؟ ⭐'])}
+    if(YES.test(n)||NO.test(n))return pk('yn',['واخا ⭐ وشنو كاين فبالك؟','مفهوم 😊 كمل، أنا معاك.'])+follow();
+    return pk('fb',['ما فهمتش مزيان 🤔 عاود ليا بطريقة أخرى؟','هاد الشي جديد عليا 😅 شرح ليا كثر؟','سمحلي، ما مسكتش المعنى. تقدر تعاودها بكلمات أخرى؟ ⭐'])
+  }
+  function localAsk(text){
+    busy=true;M.n++;body.classList.add('talk');holdUntil=Date.now()+90000;
+    addMsg('me',text);var out=addMsg('star','…');
+    hist.push('الزائر: '+text);hist=hist.slice(-12);
+    var r=localReply(text),ch=Array.from(r),i=0;
+    setTimeout(function(){
+      var iv=setInterval(function(){
+        i+=2;out.textContent=ch.slice(0,i).join('');log.scrollTop=log.scrollHeight;
+        if(i>=ch.length){clearInterval(iv);hist.push('STAR: '+r);busy=false;body.classList.remove('talk');holdUntil=Date.now()+30000}
+      },reduce?1:28);
+    },450);
+  }
+
+  $("chatform").addEventListener("submit",function(ev){ev.preventDefault();var v=$("q").value.trim();$("q").value="";ask(v)});
+  chatEl.addEventListener("click",function(ev){var b=ev.target.closest("[data-q]");if(b)ask(b.getAttribute("data-q"))});
+
+
+  /* welcome the visitor by name */
+  var visitor="";
+  try{visitor=localStorage.getItem("starName")||""}catch(e){}
+  function nameNote(){return visitor?" اسم الزائر "+visitor+"، ناديه باسمه أحياناً.":""}
+  function greet(back){
+    $("say").textContent=back?"مرحبا بيك من جديد يا "+visitor+"! 💛":"مرحبا بيك يا "+visitor+"! 🌟 فرحت بزاف بوجودك";
+    holdUntil=Date.now()+9000;
+    if(!back&&!reduce)fireworks(1.5);
+  }
+  function showName(){$("nameform").hidden=!!visitor;$("chg").hidden=!visitor}
+  $("nameform").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var v=$("nm").value.trim().slice(0,30);if(!v)return;
+    visitor=v;try{localStorage.setItem("starName",v)}catch(e){}
+    $("nm").value="";showName();greet(false);updLinks();
+  });
+  $("chg").addEventListener("click",function(){
+    visitor="";try{localStorage.removeItem("starName")}catch(e){}
+    showName();$("nm").focus();updLinks();
+  });
+  showName();
+
+  /* cinematic intro */
+  function welcome(){
+    if(visitor){greet(true);return}
+    var hr=new Date().getHours(),g=hr<5?"ليلة سعيدة":hr<12?"صباح الخير":hr<18?"نهارك سعيد":"مساء الخير";
+    $("say").textContent=g+"! أنا STAR ⭐ وكنتسنى معاك 2027";holdUntil=Date.now()+9000;
+  }
+  (function(){
+    var it=$("intro");if(!it)return;
+    var c=$("isky"),x=c.getContext("2d"),W,H,S=[],t0=Date.now(),D=reduce?900:7000,done=false,bang=false,ending=false;
+    function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();
+    for(var i=0;i<170;i++)S.push({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()});
+    var tt=$("ittl");tt.textContent="";"STAR".split("").forEach(function(ch,j){var sp=document.createElement("span");sp.textContent=ch;sp.style.animationDelay=(2.5+j*.32)+"s";tt.appendChild(sp)});
+    var L=["STAR كتفيق… 💤","كنعد النجوم ✨","كنسخن الألعاب النارية 🎆","كنتسنى 2027 معاك ⏳","واجدة! ⭐"],ln=$("iln");
+    function vib(a){try{navigator.vibrate&&navigator.vibrate(a)}catch(e){}}
+    function end(){if(done)return;done=true;it.classList.add("out");setTimeout(function(){it.remove();if(!reduce)fireworks(3);welcome()},1000)}
+    it.addEventListener("click",end);
+    (function frame(){
+      if(done)return;
+      var el=Date.now()-t0,p=Math.min(1,el/D),q=Math.max(0,(p-.17)/.83),k=.25*Math.min(W,H);
+      var sp=.0012+.13*q*q*q;
+      if(!bang&&el>1200){bang=true;vib([70,50,160])}
+      x.fillStyle="rgba(0,0,0,"+(.34-.2*q).toFixed(2)+")";x.fillRect(0,0,W,H);
+      S.forEach(function(s){var pz=s.z;s.z-=sp;if(s.z<=.02){s.x=(Math.random()-.5)*2;s.y=(Math.random()-.5)*2;s.z=1;pz=1}
+        x.strokeStyle="rgba(255,240,200,"+(1-s.z).toFixed(2)+")";x.lineWidth=.6+(1-s.z)*2.2;x.beginPath();
+        x.moveTo(W/2+s.x/pz*k,H/2+s.y/pz*k);x.lineTo(W/2+s.x/s.z*k,H/2+s.y/s.z*k);x.stroke()});
+      $("ipb").style.width=(p*100)+"%";
+      var t=L[Math.min(L.length-1,Math.floor(p*L.length))];if(ln.textContent!==t)ln.textContent=t;
+      if(p>=1&&!ending){ending=true;it.classList.add("flash");vib(200);setTimeout(end,reduce?0:650)}
+      requestAnimationFrame(frame);
+    })();
+  })();
+
+  tick();setInterval(tick,200);
+})();
+</script>
+</body>
+</html>
